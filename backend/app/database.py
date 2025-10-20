@@ -2,6 +2,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 from dotenv import load_dotenv
 import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Cargar variables desde el archivo .env
 load_dotenv()
@@ -23,6 +26,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 # Modelo base para heredar en todas las entidades
 
 Base = declarative_base()
+
 def get_db():
     """Dependencia para obtener la sesión de la base de datos."""
     db = SessionLocal()
@@ -30,3 +34,14 @@ def get_db():
         yield db
     finally:
         db.close()
+
+def init_db():
+    """
+    Inicializa la base de datos (crear tablas)
+    """
+    try:
+        Base.metadata.create_all(bind=engine)
+        logger.info("Base de datos inicializada correctamente")
+    except Exception as e:
+        logger.error(f"Error inicializando BD: {e}")
+        raise

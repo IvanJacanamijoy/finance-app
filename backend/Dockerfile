@@ -7,14 +7,14 @@ WORKDIR /app
 # Copiar archivos de dependencias
 COPY requirements.txt .
 
+RUN apt update && apt install -y build-essential libssl-dev libffi-dev python3-dev
+
+
 # Instalar dependencias
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copiar el resto del código fuente
 COPY . .
 
-# Exponer el puerto donde corre FastAPI
-EXPOSE 8000
-
 # Comando para iniciar el servidor
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]

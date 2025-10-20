@@ -31,12 +31,35 @@ services:
     depends_on:
       finance-app-db:
         condition: service_healthy
-    #El volumen monta el código fuente para desarrollo en caliente - quitar en producción
     volumes:
       - ./backend:/app
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
     networks:
       - db_backend_net
+      - frontend_backend_net
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8001/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    ports:
+      - "8001:8001"
+
+  finance-app-frontend:
+    build:
+      context: ./frontend/finance-app
+      dockerfile: Dockerfile
+    container_name: finance-app-frontend
+    restart: always
+    depends_on:
+      - finance-app-backend
+    volumes:
+      - ./frontend/finance-app:/app
+      - /app/node_modules
+    networks:
+      - frontend_backend_net
+    ports:
+      - "4200:4200"
 
 volumes:
   db_data:
@@ -44,3 +67,6 @@ volumes:
 networks:
   db_backend_net:
     internal: true
+  frontend_backend_net:
+    driver: bridge
+
