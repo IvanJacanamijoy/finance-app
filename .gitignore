@@ -1,0 +1,23 @@
+# Entorno virtual
+venv/
+ENV/
+env/
+.venv/
+
+# Archivos de entorno
+.env
+
+# Archivos de Python compilados
+__pycache__/
+*.py[cod]
+
+# Logs y bases de datos locales
+*.log
+*.sqlite3
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de dependencias
+pip-wheel-metadata/

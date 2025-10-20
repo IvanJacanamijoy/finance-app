@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  finance-app-db:
+    image: mysql:8.0
+    container_name: finance-app-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: finanzas
+      MYSQL_USER: finanzas_user
+      MYSQL_PASSWORD: finanzas_pass
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - db_backend_net
+
+  finance-app-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: finance-app-backend
+    restart: always
+    env_file:
+      - ./backend/.env
+    depends_on:
+      finance-app-db:
+        condition: service_healthy
+    #El volumen monta el código fuente para desarrollo en caliente - quitar en producción
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - db_backend_net
+
+volumes:
+  db_data:
+
+networks:
+  db_backend_net:
+    internal: true
